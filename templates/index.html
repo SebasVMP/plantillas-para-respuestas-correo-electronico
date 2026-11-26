@@ -72,7 +72,31 @@
       text-transform: uppercase;
     }
     h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.045em; line-height: 1.1; }
-    .intro p:last-child { margin: 12px 0 0; max-width: 700px; color: var(--muted); line-height: 1.6; }
+    .intro-copy { margin: 12px 0 0; max-width: 760px; color: var(--muted); line-height: 1.6; }
+    .quick-guide {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .guide-step {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255,255,255,.72);
+      color: #3c4654;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .step-number {
+      flex: 0 0 auto;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .data-note { margin: 13px 0 0; color: var(--muted); font-size: 12px; }
 
     .workspace {
       display: grid;
@@ -190,6 +214,7 @@
     @media (max-width: 850px) {
       main { padding: 28px 16px 40px; }
       .workspace { grid-template-columns: 1fr; }
+      .quick-guide { grid-template-columns: 1fr; }
       .catalog { position: static; }
       .template-list { max-height: 280px; }
       .editor { min-height: 0; }
@@ -220,7 +245,13 @@
     <section class="intro">
       <p class="eyebrow">Herramienta de respuestas</p>
       <h1>Encuentra tu molde y prepara la respuesta</h1>
-      <p>Selecciona una opción, completa los datos que aparecen y genera el texto. La respuesta se puede copiar, pero no editar dentro de esta herramienta.</p>
+      <p class="intro-copy">Esta página reúne respuestas que usamos con frecuencia. Busca el caso que necesitas, completa los datos y prepara un texto listo para pegar en tu correo.</p>
+      <div class="quick-guide" aria-label="Pasos para preparar una respuesta">
+        <div class="guide-step"><span class="step-number">1.</span><span>Busca o filtra el molde que corresponda a tu caso.</span></div>
+        <div class="guide-step"><span class="step-number">2.</span><span>Completa los campos que aparecen; los nombres se acomodan con iniciales en mayúscula.</span></div>
+        <div class="guide-step"><span class="step-number">3.</span><span>Selecciona <strong>Generar respuesta</strong> y luego <strong>Copiar respuesta</strong>.</span></div>
+      </div>
+      <p class="data-note">La herramienta no envía correos ni guarda los datos que escribes: solo prepara el texto en esta página.</p>
     </section>
 
     <div class="workspace">
@@ -494,43 +525,6 @@ Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
 Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
 
 Quedamos atentos a tus dudas o comentarios, saludos.
-Ing. Aarón Escárcega - Colaborador.
-Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
-      },
-      {
-        title: "Candidato no UNAM viable",
-        category: "Candidatos y CV",
-        text: `Hola,
-
-Espero que te encuentres muy bien.
-
-Confirmo de recibido tu CV, te comento que fue enviado a la empresa [[nombre de la empresa]], quien revisará tu perfil y si considera que cubres lo solicitado, se pondrá en contacto contigo.
-
-Finalmente, adjunto encontrarás una guía de CV para que puedas revisarla y mejorar tu currículum.
-
-¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
-Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
-Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
-Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
-
-Si tienes alguna duda o comentario favor de compartirlo por este medio. Saludos.
-Ing. Aarón Escárcega - Colaborador.
-Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
-      },
-      {
-        title: "Candidato no UNAM no viable",
-        category: "Candidatos y CV",
-        text: `Hola,
-Espero que te encuentres muy bien.
-
-Confirmo de recibido tu CV, te comento que la empresa solicita experiencia o licenciatura en…, revisando tu información no cubres el perfil que solicitan.
-Te invito a seguir al pendiente de futuras convocatorias que sean acorde con tu perfil profesional.
-Finalmente, adjunto encontrarás una guía de CV para que puedas revisarla y mejorar tu currículum.
-¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
-Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
-Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
-Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
-Si tienes alguna duda o comentario favor de compartirlo por este medio. Saludos.
 Ing. Aarón Escárcega - Colaborador.
 Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
       },
