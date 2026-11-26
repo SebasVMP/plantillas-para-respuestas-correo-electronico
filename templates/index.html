@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08245a">
+  <title>Respuestas de correo | UNAM · FES Aragón</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2735;
+      --muted: #5f6876;
+      --navy: #08245a;
+      --navy-deep: #061d3a;
+      --gold: #c9a227;
+      --mint: #edf1f8;
+      --paper: #fff;
+      --canvas: #eef2f8;
+      --line: #dadce0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 12px 0;
+      border-bottom: 6px solid var(--gold);
+    }
+
+    .header-content {
+      display: flex;
+      width: min(100% - 2rem, 980px);
+      min-height: 118px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      margin: 0 auto;
+    }
+
+    .header-content img {
+      display: block;
+      width: min(42%, 340px);
+      max-height: 100px;
+      object-fit: contain;
+    }
+
+    main {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 38px 28px 56px;
+    }
+
+    .intro { margin-bottom: 27px; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #80620b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.045em; line-height: 1.1; }
+    .intro p:last-child { margin: 12px 0 0; max-width: 700px; color: var(--muted); line-height: 1.6; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      box-shadow: 0 8px 26px rgba(31, 55, 45, .045);
+    }
+
+    .catalog { padding: 19px; position: sticky; top: 18px; }
+    .catalog-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    h2 { margin: 0; font-size: 15px; }
+    .count { color: var(--muted); font-size: 12px; }
+
+    .filters { display: grid; gap: 9px; margin-bottom: 15px; }
+    .control, .field-input, .field-textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .control { padding: 10px 11px; font-size: 13px; }
+    .control:focus, .field-input:focus, .field-textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(8, 36, 90, .1);
+    }
+
+    .template-list { display: grid; gap: 7px; max-height: min(66vh, 640px); overflow: auto; padding-right: 3px; }
+    .template-button {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .template-button:hover { background: #f4f6fa; }
+    .template-button[aria-pressed="true"] { background: var(--mint); border-color: #c3cee0; color: var(--navy); font-weight: 700; }
+    .template-category { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; font-weight: 500; }
+    .empty-list { padding: 14px 5px; color: var(--muted); font-size: 13px; }
+
+    .editor { padding: 25px; min-height: 500px; }
+    .placeholder-state { min-height: 440px; display: grid; place-items: center; text-align: center; color: var(--muted); }
+    .placeholder-icon {
+      width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 15px;
+      border-radius: 17px; background: var(--mint); color: var(--navy); font-size: 23px;
+    }
+    .placeholder-state h2 { margin-bottom: 8px; color: var(--ink); font-size: 18px; }
+    .placeholder-state p { margin: 0; font-size: 13px; }
+    .editor-content[hidden], .placeholder-state[hidden] { display: none; }
+    .editor-top { display: flex; gap: 15px; justify-content: space-between; align-items: start; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
+    .editor-top h2 { font-size: 21px; letter-spacing: -.025em; }
+    .editor-top p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .badge { flex: 0 0 auto; padding: 6px 9px; border-radius: 999px; background: var(--mint); color: var(--navy); font-size: 10px; font-weight: 700; }
+
+    .fields-section { padding: 19px 0 20px; }
+    .section-label { margin: 0 0 13px; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field-label { color: #3c4b46; font-size: 12px; font-weight: 650; }
+    .field-input, .field-textarea { padding: 10px 11px; font-size: 13px; }
+    .field-input.title-case { text-transform: capitalize; }
+    .field-textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+    .hint { margin: 11px 0 0; color: var(--muted); font-size: 11px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; padding: 0 0 19px; }
+    .button {
+      min-height: 39px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .button:hover { background: #f5f7fa; }
+    .button.primary { border-color: var(--navy); background: var(--navy); color: white; }
+    .button.primary:hover { background: var(--navy-deep); }
+    .button:disabled { cursor: not-allowed; opacity: .48; }
+
+    .result-section { padding-top: 18px; border-top: 1px solid var(--line); }
+    .result-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 9px; }
+    .result-heading h3 { margin: 0; font-size: 13px; }
+    .readonly-note { color: var(--muted); font-size: 10px; }
+    .result {
+      width: 100%;
+      min-height: 320px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fafcfb;
+      color: #25342f;
+      line-height: 1.65;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+    .result:focus { outline: 2px solid rgba(8, 36, 90, .18); }
+    .status { min-height: 18px; margin: 8px 0 0; color: var(--navy); font-size: 12px; }
+    .status.error { color: #a33b2d; }
+
+    @media (max-width: 850px) {
+      main { padding: 28px 16px 40px; }
+      .workspace { grid-template-columns: 1fr; }
+      .catalog { position: static; }
+      .template-list { max-height: 280px; }
+      .editor { min-height: 0; }
+    }
+    @media (max-width: 520px) {
+      .topbar { padding: 10px 0; }
+      .header-content { min-height: 76px; gap: .75rem; }
+      .header-content img { width: calc(50% - .375rem); max-height: 64px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .editor { padding: 18px; }
+      .editor-top { flex-direction: column; }
+      .result { min-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="header-content">
+      <img src="{{ url_for('static', filename='logo unam.png') }}"
+           alt="Universidad Nacional Autónoma de México">
+      <img src="{{ url_for('static', filename='logo fes.png') }}"
+           alt="Facultad de Estudios Superiores Aragón">
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Herramienta de respuestas</p>
+      <h1>Encuentra tu molde y prepara la respuesta</h1>
+      <p>Selecciona una opción, completa los datos que aparecen y genera el texto. La respuesta se puede copiar, pero no editar dentro de esta herramienta.</p>
+    </section>
+
+    <div class="workspace">
+      <aside class="panel catalog" aria-label="Repertorio de moldes">
+        <div class="catalog-heading">
+          <h2>Moldes disponibles</h2>
+          <span class="count" id="template-count"></span>
+        </div>
+        <div class="filters">
+          <input class="control" id="search" type="search" placeholder="Buscar molde..." aria-label="Buscar molde">
+          <select class="control" id="category" aria-label="Filtrar por categoría">
+            <option value="">Todas las categorías</option>
+          </select>
+        </div>
+        <nav class="template-list" id="template-list" aria-label="Opciones de respuesta"></nav>
+      </aside>
+
+      <section class="panel editor" aria-live="polite">
+        <div class="placeholder-state" id="placeholder-state">
+          <div>
+            <div class="placeholder-icon" aria-hidden="true">✉</div>
+            <h2>Selecciona un molde</h2>
+            <p>Elige una respuesta del repertorio para comenzar.</p>
+          </div>
+        </div>
+        <div class="editor-content" id="editor-content" hidden>
+          <div class="editor-top">
+            <div>
+              <h2 id="selected-title"></h2>
+              <p>Completa los campos requeridos para personalizar el correo.</p>
+            </div>
+            <span class="badge" id="selected-category"></span>
+          </div>
+          <div class="fields-section">
+            <p class="section-label">Datos para esta respuesta</p>
+            <div class="field-grid" id="fields"></div>
+            <p class="hint" id="no-fields-hint" hidden>Este molde no requiere datos adicionales.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="button primary" id="generate">Generar respuesta</button>
+            <button type="button" class="button" id="copy" disabled>Copiar respuesta</button>
+          </div>
+          <div class="result-section">
+            <div class="result-heading">
+              <h3>Respuesta lista para pegar</h3>
+              <span class="readonly-note">Solo lectura</span>
+            </div>
+            <textarea class="result" id="result" readonly aria-label="Respuesta generada, solo lectura" placeholder="La respuesta generada aparecerá aquí."></textarea>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const templates = [
+      {
+        title: "CV enviado",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres muy bien.
+
+Confirmo que he recibido tu CV y te comento que fue enviado con éxito a la empresa [[nombre de la empresa]] por lo que ahora podrán ponerse en contacto contigo.
+
+Recuerda que para nosotros es muy importante que nos mantengas al tanto sobre tu proceso de selección.
+
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+
+Saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Corrección de CV",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres muy bien.
+
+Agradezco tu interés en la vacante, no obstante, te pido me indiques en tu CV si cuentas con lo siguiente:
+- [[INFORMACIÓN QUE DEBE CORREGIRSE O AGREGARSE]]
+
+Una vez que realices dichas modificaciones, envía tu documento de nuevo para compartirlo con la persona correspondiente. En caso de que no se indique lo solicitado, tu perfil no será considerado por la empresa.
+Finalmente, adjunto encontrarás una guía de CV para que puedas revisarla y mejorar tu currículum.
+
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+
+Saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "CV no adjuntado",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres muy bien.
+
+Agradezco tu interés en la vacante; sin embargo, noté que no se adjuntó tu CV en el correo.
+Para poder continuar con tu proceso, te pido de favor que respondas a este mensaje enviando tu documento adjunto. Una vez que lo recibamos, lo compartiremos con la persona correspondiente. En caso de no contar con tu currículum, tu perfil no podrá ser considerado por la empresa.
+Finalmente, adjunto encontrarás una guía de CV para que puedas revisarla y mejorar tu documento.
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+
+Saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "CV no enviado",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres muy bien.
+
+Agradezco tu interés en la oferta, no obstante, la empresa nos solicita [[QUE LE FALTA]], por lo que no me será posible compartir tu documento.
+Sin embargo, te invito a seguir revisando nuestra página de Facebook e Instagram para más vacantes que pueden ajustarse a tu perfil.
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+Adjunta encontrarás una guía para tu CV que podrá ayudarte para futuras postulaciones. Recuerda adaptarlo de acuerdo a la vacante que vayas a postularte.
+Cualquier pregunta o comentario que tengas, no dudes en contactarnos. Saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Último día para enviar documentos",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres muy bien.
+
+Agradezco tu interés en la oferta, no obstante, la empresa nos solicita [[QUE LE FALTA]], envía tu documento el día de hoy antes de las [[HORA EN F 24HR]] para poder enviar tu CV a la empresa.
+Te invito a seguir revisando nuestra página de Facebook e Instagram para más vacantes que pueden ajustarse a tu perfil.
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+Adjunta encontrarás una guía para tu CV que podrá ayudarte para futuras postulaciones. Recuerda adaptarlo de acuerdo a la vacante que vayas a postularte.
+Cualquier pregunta o comentario que tengas, no dudes en contactarnos. Saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Se postuló dos veces",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres muy bien.
+
+Agradezco tu interés en la oferta, sin embargo ya se te ha enviado una respuesta anteriormente por este medio.
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+Adjunta encontrarás una guía para tu CV que podrá ayudarte para futuras postulaciones. Recuerda adaptarlo de acuerdo a la vacante que vayas a postularte.
+Cualquier pregunta o comentario que tengas, no dudes en contactarnos. Saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Vigencia terminada",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres bien.
+
+Agradezco tu interés en la oferta. La empresa nos ha indicado que ha cerrado el proceso de reclutamiento y selección de su vacante y, en consecuencia, no me será posible compartir tu CV.
+Sin embargo, te invito a seguir revisando nuestra página de Facebook e Instagram para más vacantes que pueden ser de tu interés.
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+Adjunta encontrarás una guía para tu CV que podrá ayudarte para futuras postulaciones. Recuerda adaptarlo de acuerdo a la vacante que vayas a postularte.
+Cualquier pregunta o comentario que tengas, no dudes en contactarnos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Solicitud sin folio ni nombre de vacante",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres bien.
+
+Te pido que nos indiques el nombre y folio de la oferta que es de tu interés para verificar que cumplas con los requisitos.
+Recuerda que puedes revisar las ofertas vigentes en nuestra página de Facebook e Instagram, Bolsa de Trabajo FES Aragón UNAM.
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+Adjunta encontrarás una guía para tu CV que podrá ayudarte para futuras postulaciones. Recuerda adaptarlo de acuerdo a la vacante que vayas a postularte.
+Quedamos atentos a tus dudas o comentarios, saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Pregunta por trabajo en el área",
+        category: "Candidatos y CV",
+        text: `Hola, [[nombre]].
+
+Espero que te encuentres muy bien.
+
+Por el momento, damos difusión a las ofertas profesionales a través de la página de Facebook o Instagram Bolsa de Trabajo FES Aragón UNAM; revisa nuestras redes sociales y, en caso de que alguna vacante te interese y su fecha de vigencia aún no haya pasado, envíanos tu CV actualizado indicando nombre y folio de la oferta a este correo.
+
+Podemos agregar tu correo a nuestra base de datos para que te hagamos llegar vacantes y eventos vigentes, únicamente requerimos tu autorización.
+
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+Adjunta encontrarás una guía para tu CV que podrá ayudarte para futuras postulaciones. Recuerda adaptarlo de acuerdo a la vacante que vayas a postularte.
+Cualquier pregunta o comentario, no dudes en contactarnos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Cambio a una vacante similar",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres bien.
+
+Agradezco tu interés en la oferta. La empresa nos ha indicado que ha cerrado el proceso de reclutamiento y selección de su vacante, no obstante, tu perfil puede adaptarse a la vacante [[FOLIO Y NOMBRE]].
+Sin embargo, te invito a seguir revisando nuestra página de Facebook e Instagram para más vacantes que pueden ser de tu interés.
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+Adjunta encontrarás una guía para tu CV que podrá ayudarte para futuras postulaciones. Recuerda adaptarlo de acuerdo a la vacante que vayas a postularte.
+Cualquier pregunta o comentario que tengas, no dudes en contactarnos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Asesoría de CV",
+        category: "Candidatos y CV",
+        text: `Hola,.
+
+Espero que te encuentres muy bien.
+
+En seguimiento a tu perfil te comparto algunos puntos para su mejora:
+
+Recuerda que tu foto de perfil debe agregar seriedad a tu profesión. Es importante cambiarla con vestimenta formal y fondo blanco o neutro y de hombros hacia arriba. La fotografía es completamente opcional.
+No coloques tu red social personal, recomendamos que coloques tu perfil de LinkedIn (si cuentas con él), ya que tu CV es la carta de presentación profesional.
+Recuerda que agregar nivel de conocimiento en herramientas (Word, Excel, Power Point).
+El nivel de inglés que manejas cuenta y da un gran valor a tu CV (básico, medio, avanzado o de acuerdo al Marco Común Europeo).
+El tipo de letra debe ser un formato (Arial, New Roman tamaño 12/13) para todo el documento y colores neutros en su preferencia blanco.
+Coloca las habilidades blandas (trabajo en equipo, tolerante a la frustración,responsable, etcétera) o competencias técnicas (específicas y medibles que se adquieren a través de la educación, la formación o la experiencia y práctica).
+El apartado "acerca de mí" permite darte a conocer al reclutador incluso antes de la entrevista. Puedes sustituir el texto por. "Me gusta comunicar ideas de forma creativa y conectar con las personas a través de lo visual y audiovisual. Cuento con conocimiento en las herramientas de creación de contenido como Canva y Cap Cut. Me gustaría desarrollar proyectos que me permitan crear y exponer el conocimiento adquirido en distintas plataformas digitales."
+No se coloca el horario disponible, eso se habla hasta el momento de la entrevista.
+En el apartado "Experiencia laboral", no se coloca el sueldo.
+Coloca un correo alterno al @aragon, ya que una vez que egresas, tiene una vigencia.
+Como recomendación general: cuando vayas a postularte, actualiza tu documento de acuerdo a las habilidades o ciertos datos que solicita la empresa tengas en tu CV; esto permitirá que la empresa priorice la información y tu perfil se potencialice.
+Comparto una guía de CV que te ayudará a despejar dudas.
+
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+
+Quedamos atentos a tus dudas o comentarios, saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Candidato no UNAM viable",
+        category: "Candidatos y CV",
+        text: `Hola,
+
+Espero que te encuentres muy bien.
+
+Confirmo de recibido tu CV, te comento que fue enviado a la empresa [[nombre de la empresa]], quien revisará tu perfil y si considera que cubres lo solicitado, se pondrá en contacto contigo.
+
+Finalmente, adjunto encontrarás una guía de CV para que puedas revisarla y mejorar tu currículum.
+
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+
+Si tienes alguna duda o comentario favor de compartirlo por este medio. Saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Candidato no UNAM no viable",
+        category: "Candidatos y CV",
+        text: `Hola,
+Espero que te encuentres muy bien.
+
+Confirmo de recibido tu CV, te comento que la empresa solicita experiencia o licenciatura en…, revisando tu información no cubres el perfil que solicitan.
+Te invito a seguir al pendiente de futuras convocatorias que sean acorde con tu perfil profesional.
+Finalmente, adjunto encontrarás una guía de CV para que puedas revisarla y mejorar tu currículum.
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+Si tienes alguna duda o comentario favor de compartirlo por este medio. Saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Guía de CV",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero te encuentres muy bien.
+
+En atención a tu visita al departamento, comparto la guía de CV que podrá ayudarte a potencializarlo. Puedes adjuntar tu documento en este hilo de correo.
+
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+
+Quedamos atentos a tus dudas o comentarios, saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Historia de éxito",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]]..
+
+Espero te encuentres muy bien.
+
+La empresa [[NOMBRE_EMPRESA]] nos acaba de notificar que te han seleccionado para cubrir la vacante de [[NOMBRE_VACANTE]]. Esperamos que esta experiencia te ayude en tu crecimiento personal y profesional.
+
+Nos gustaría poder compartir tu historia con la comunidad Aragón, por lo que queremos solicitar tu apoyo.
+
+Esperamos que nos puedas enviar una imagen o video en algún espacio de tu nuevo empleo en el que cuentes sobre tu experiencia con Bolsa de Trabajo, esto para que aparezca en nuestras redes sociales como una historia de éxito.
+
+Quedamos atentos a tu respuesta y a cualquier apoyo que podamos brindarte.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo – Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Inscripción a la base de datos",
+        category: "Candidatos y CV",
+        text: `Hola, [[NOMBRE]].
+
+Espero que te encuentres muy bien.
+
+Confirmo tu registro en nuestra base de datos, no tenemos alguna fecha específica, sin embargo, por este medio te estaremos compartiendo ofertas vigentes e invitaciones a eventos.
+
+¡Te invitamos a abrir tu perfil en LinkedIn y aumentar tu posibilidad de encontrar un empleo!
+Síguenos: www.linkedin.com/in/bolsa-de-trabajo-fes-aragón-unam-230360185
+Instagram: https://www.instagram.com/bolsadetrabajofesaragon/
+Facebook: https://www.facebook.com/FESAragon.bolsadetrabajo
+
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Seguimiento a candidatos de vacantes",
+        category: "Seguimiento y eventos",
+        text: `Integrante de la comunidad UNAM, FES Aragón:
+
+Como parte de las actividades que el Departamento de Bolsa de Trabajo realiza en la búsqueda de mejores oportunidades para la comunidad estudiantil y egresada, nos contactamos contigo para darle seguimiento a la postulación que realizaste a las vacantes que compartimos mediante nuestras páginas de Facebook e Instagram Bolsa de Trabajo FES Aragón UNAM, durante los meses de abril a mayo de 2026.
+
+Te pedimos puedas completar el siguiente formulario respecto a vacantes:
+Tu respuesta nos ayudará a mejorar nuestro servicio, por lo que agradecemos tu cooperación.
+
+Saludos.
+Departamento de Bolsa de Trabajo UNAM.`
+      },
+      {
+        title: "Seguimiento a candidatos Trainee y Becarios",
+        category: "Seguimiento y eventos",
+        text: `Integrante de la comunidad UNAM, FES Aragón:
+
+Como parte de las actividades que el Departamento de Bolsa de Trabajo realiza en la búsqueda de mejores oportunidades para la comunidad estudiantil y egresada, nos contactamos contigo para darle seguimiento a la postulación que realizaste a uno de los programas Trainee y Becarios que compartimos mediante nuestras páginas de Facebook e Instagram Bolsa de Trabajo FES Aragón UNAM, durante los meses de abril a mayo de 2026.
+
+Te pedimos puedas completar el siguiente formulario:
+Tu respuesta nos ayudará a mejorar nuestro servicio, por lo que agradecemos tu cooperación.
+*NOTA: Si no se contactaron contigo, favor de especificarlo dentro del cuestionario.
+
+Saludos.
+Departamento de Bolsa de Trabajo, FES Aragón UNAM.`
+      },
+      {
+        title: "Recordatorio de sesión",
+        category: "Seguimiento y eventos",
+        text: `Recordatorio: Sesión: [[nombre]]. FES Aragón UNAM
+Universidad Nacional Autónoma de México
+Facultad de Estudios Superiores Aragón
+Departamento de Bolsa de Trabajo
+
+Estimada comunidad estudiantil y egresada de Bolsa de Trabajo FES Aragón, UNAM:
+
+Compartimos contigo la liga de Zoom para la "Sesión Informativa", con la empresa PROSA, el cual se llevará a cabo el día 03 de marzo a las 11:00 h.
+Únase a la reunión de Zoom
+
+Cualquier pregunta o comentario, no dudes en contactarnos.
+Departamento de Bolsa de Trabajo.`
+      },
+      {
+        title: "Empresa: envío de CV de candidatos no UNAM (plural)",
+        category: "Empresas",
+        text: `Lic.
+Espero que se encuentre muy bien.
+
+Le hago llegar los CV´s de las personas interesadas en la vacante; comparto que no son comunidad UNAM, sin embargo, cuentan con la licenciatura y experiencia solicitada. Desean formar parte de su equipo de trabajo.
+Espero que la información le sea de utilidad.
+Quedo atento a sus comentarios, gracias.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Empresa: envío de CV de candidatos UNAM (plural)",
+        category: "Empresas",
+        text: `Lic.
+Espero que se encuentre muy bien.
+
+Le hago llegar los CV´s de las personas interesadas en la vacante; comparto que son comunidad UNAM y cuentan con la licenciatura y experiencia solicitada. Desean formar parte de su equipo de trabajo.
+Espero que la información le sea de utilidad.
+Quedo atento a sus comentarios.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Seguimiento a empresas",
+        category: "Empresas",
+        text: `Estimado responsable de Recursos Humanos.
+
+Con la finalidad de brindarle un mejor servicio respecto a los candidatos que compartimos con usted a través de correo electrónico, le pedimos su cooperación para responder el siguiente cuestionario, en el cual buscamos recabar la información compartida durante los meses de marzo a mayo del presente año.
+
+Agradecemos su colaboración y esperamos seguir en contacto con usted para apoyarlo en la búsqueda de candidatos viables para la pronta cobertura de sus vacantes.
+
+Link del formulario:
+
+Saludos.
+Departamento de Bolsa de Trabajo, FES Aragón UNAM.`
+      },
+      {
+        title: "Envío de constancia de participación",
+        category: "Empresas",
+        text: `Lic .
+Espero que se encuentre muy bien.
+
+Por este medio, le hacemos llegar su constancia de participación en la ponencia: [[PONENCIA]]
+
+En caso de que exista alguna corrección de la misma, con gusto nos lo puede hacer llegar por este medio.
+
+Agradecemos el espacio para platicar con nuestra comunidad.
+
+Quedamos atentos a sus comentarios, saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "ExpoFuturo: solicitud de apertura de registro",
+        category: "Seguimiento y eventos",
+        text: `Hola, .
+
+Espero te encuentres bien.
+
+Gracias por ponerte en contacto con nosotros. Lo que sucede es que el formulario lo cerramos un día antes a las 20:00 h., por eso ya no lo puedes visualizar, pero te invitamos a que realices tu registro para las sesiones del resto de la semana.
+
+Compartimos contigo archivo PDF con las ligas de las sesiones del día, puedes ingresar a las que sean de tu interés.
+
+Quedamos atentos a tus dudas o comentarios, saludos.
+Departamento de Bolsa de Trabajo.`
+      },
+      {
+        title: "ExpoFuturo: solicitud de acceso a carpetas",
+        category: "Seguimiento y eventos",
+        text: `Hola, .
+Espero que te encuentres muy bien.
+
+Confirmo que hemos recibido tu solicitud, no obstante, te comento que el acceso es solamente con correo que tenga dominio institucional o @aragon.unam.mx
+
+Quedamos atentos a tus dudas o comentarios, saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Envío de constancia de Talleres Previos a ExpoFuturo",
+        category: "Empresas",
+        text: `Lic .
+Espero que se encuentre muy bien.
+
+Por este medio, le hacemos llegar su constancia de participación en los Talleres Previos a la 21a ExpoFuturo Profesional, con la ponencia: Elaboración de CV.
+
+En caso de que exista alguna corrección de la misma, con gusto nos lo puede hacer llegar por este medio.
+
+Agradecemos el espacio para platicar con nuestra comunidad.
+
+Quedamos atentos a sus comentarios, saludos.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Recordatorio de Taller previo",
+        category: "Seguimiento y eventos",
+        text: `Recordatorio: Taller previo: [[NOMBRE_TALLER]]. Empresa: [[NOMBRE_EMPRESA]]. FES Aragón UNAM
+Universidad Nacional Autónoma de México
+Facultad de Estudios Superiores Aragón
+Departamento de Bolsa de Trabajo
+
+Estimada comunidad estudiantil y egresada de Bolsa de Trabajo FES Aragón, UNAM:
+
+Compartimos contigo la liga de Zoom para la "Sesión Informativa", con la empresa PROSA, el cual se llevará a cabo el día 03 de marzo a las 11:00 h.
+Únase a la reunión de Zoom
+Cualquier pregunta o comentario, no dudes en contactarnos.
+Departamento de Bolsa de Trabajo.`
+      },
+      {
+        title: "Encuesta general para empresas",
+        category: "Empresas",
+        text: `Asunto: Gracias por ser parte de la 20ª ExpoFuturo Profesional, primavera 2026
+
+Estimada y estimado enlace:
+Espero que te encuentres muy bien.
+
+El presente correo es para agradecer tu participación en la 20ª ExpoFuturo Profesional presencial y virtual, primavera 2026.
+(Insertar imagen de agradecimiento).
+
+Para el área es muy importante tu asistencia a nuestra Feria de Empleo; por ello, comparto una liga para conocer tu opinión y seguir trabajando en una mejora continua:
+Asimismo, se ha compartido una carpeta que contiene un Excel con los registros, constancia y grabación (en caso de haberla solicitado).
+Espero contar contigo en la 21ª ExpoFuturo Profesional presencial y virtual, otoño 2026, misma que se realizará del 9 al 13 de noviembre.🍁🍂
+Finalmente, el Centro de Lenguas de la Facultad, le gustaría identificar necesidades reales de uso de idiomas en contextos laborales: https://docs.google.com/forms/d/e/1FAIpQLSe9uB27DcxIfDXsX5-EFEVL_uFbak9fSAg8Yw4k_5_hQ7aGaw/viewform?usp=sharing&ouid=118358565594233073175
+
+Agradezco nuevamente tu valiosa compañía.
+Quedo atenta, saludos.
+Lilia Trejo.`
+      },
+      {
+        title: "Encuesta general para comunidad",
+        category: "Seguimiento y eventos",
+        text: `Asunto: Gracias por ser parte de 20ª ExpoFuturo Profesional, primavera 2026
+
+Estimada y estimado participante:
+Esperamos que te encuentres muy bien.
+
+El presente correo es para agradecer tu asistencia a la
+20ª ExpoFuturo Profesional presencial y virtual, primavera 2026.
+
+Compartimos contigo un documento en Excel con los datos proporcionados por las y los expositores, con la finalidad de que puedas contactarlos.
+
+En el siguiente link se encuentran las grabaciones de las sesiones que fueron solicitadas por las empresas: https://drive.google.com/drive/folders/13zTdZfqAVKbvS-hB0aX68v8-L8H8KR4w?usp=sharing
+Para el área es muy importante tu participación en el evento de Reclutamiento. Por ello, en la siguiente liga, se requiere conocer tu opinión y poder seguir trabajando en una mejora continua: https://forms.gle/da8hVWVmqEAWaSGm9
+Nos vemos del 09 al 13 de noviembre, en la 21ª ExpoFuturo Profesional, otoño 2026. .🍁🍂
+Sigue al pendiente de todas las actividades de Bolsa de Trabajo en Facebook, Instagram y LinkedIn.
+
+Agradecemos nuevamente tu valiosa participación.
+Quedamos atentos a tus dudas o comentarios.
+¡Saludos!
+Departamento de Bolsa de Trabajo.`
+      },
+      {
+        title: "Empresa: envío de CV de candidato no UNAM (singular)",
+        category: "Empresas",
+        text: `Lic.
+Espero que se encuentre muy bien.
+
+Le hago llegar el CV de la persona interesada en la vacante; comparto que no es comunidad UNAM, sin embargo, cuenta con la licenciatura y experiencia solicitada. Desea formar parte de su equipo de trabajo.
+Espero que la información le sea de utilidad.
+Quedo atento a sus comentarios, gracias.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      },
+      {
+        title: "Empresa: envío de CV de candidato UNAM (singular)",
+        category: "Empresas",
+        text: `Lic.
+Espero que se encuentre muy bien.
+
+Le hago llegar el CV de la persona interesada en la vacante; comparto que es comunidad UNAM y cuenta con la licenciatura y experiencia solicitada. Desea formar parte de su equipo de trabajo.
+Espero que la información le sea de utilidad.
+Quedo atento a sus comentarios.
+Ing. Aarón Escárcega - Colaborador.
+Mtra. Lilia Trejo Suárez - Jefa de Bolsa de Trabajo.`
+      }
+    ];
+
+    const placeholderLabels = {
+      "NOMBRE": "Nombre",
+      "nombre": "Nombre",
+      "nombre de la empresa": "Nombre de la empresa",
+      "NOMBRE_TALLER": "Nombre del taller",
+      "NOMBRE_EMPRESA": "Nombre de la empresa",
+      "NOMBRE_VACANTE": "Nombre de la vacante",
+      "PONENCIA": "Nombre de la ponencia",
+      "QUE LE FALTA": "Qué hace falta",
+      "HORA EN F 24HR": "Hora límite (formato 24 h)",
+      "FOLIO Y NOMBRE": "Folio y nombre de la vacante",
+      "INFORMACIÓN QUE DEBE CORREGIRSE O AGREGARSE": "Información que debe corregirse o agregarse"
+    };
+
+    const list = document.getElementById("template-list");
+    const categorySelect = document.getElementById("category");
+    const searchInput = document.getElementById("search");
+    const fieldsContainer = document.getElementById("fields");
+    const result = document.getElementById("result");
+    const status = document.getElementById("status");
+    const copyButton = document.getElementById("copy");
+    let selectedIndex = -1;
+
+    [...new Set(templates.map((template) => template.category))].forEach((category) => {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = category;
+      categorySelect.append(option);
+    });
+
+    function renderList() {
+      const search = searchInput.value.trim().toLocaleLowerCase("es");
+      const category = categorySelect.value;
+      const matches = templates
+        .map((template, index) => ({ template, index }))
+        .filter(({ template }) =>
+          (!category || template.category === category) &&
+          (!search || template.title.toLocaleLowerCase("es").includes(search) ||
+            template.category.toLocaleLowerCase("es").includes(search))
+        );
+
+      document.getElementById("template-count").textContent =
+        `${matches.length} ${matches.length === 1 ? "molde" : "moldes"}`;
+      list.replaceChildren();
+
+      if (!matches.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-list";
+        empty.textContent = "No se encontraron moldes.";
+        list.append(empty);
+        return;
+      }
+
+      matches.forEach(({ template, index }) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "template-button";
+        button.setAttribute("aria-pressed", String(selectedIndex === index));
+        button.append(document.createTextNode(template.title));
+        const categoryLabel = document.createElement("span");
+        categoryLabel.className = "template-category";
+        categoryLabel.textContent = template.category;
+        button.append(categoryLabel);
+        button.addEventListener("click", () => selectTemplate(index));
+        list.append(button);
+      });
+    }
+
+    function getPlaceholders(text) {
+      return [...new Set([...text.matchAll(/\[\[([^\]]+)\]\]/g)].map((match) => match[1]))];
+    }
+
+    function titleCase(value) {
+      return value.toLocaleLowerCase("es").replace(/(^|[\s-])([a-záéíóúüñ])/giu, (match, boundary, letter) =>
+        boundary + letter.toLocaleUpperCase("es")
+      );
+    }
+
+    function selectTemplate(index) {
+      selectedIndex = index;
+      const template = templates[index];
+      document.getElementById("placeholder-state").hidden = true;
+      document.getElementById("editor-content").hidden = false;
+      document.getElementById("selected-title").textContent = template.title;
+      document.getElementById("selected-category").textContent = template.category;
+      fieldsContainer.replaceChildren();
+      result.value = "";
+      status.textContent = "";
+      status.className = "status";
+      copyButton.disabled = true;
+
+      const placeholders = getPlaceholders(template.text);
+      document.getElementById("no-fields-hint").hidden = placeholders.length > 0;
+
+      placeholders.forEach((placeholder, indexInTemplate) => {
+        const label = placeholderLabels[placeholder] || placeholder;
+        const wrapper = document.createElement("label");
+        wrapper.className = "field" + (placeholder.includes("INFORMACIÓN") ? " full" : "");
+        const labelElement = document.createElement("span");
+        labelElement.className = "field-label";
+        labelElement.textContent = label;
+
+        const input = document.createElement(placeholder.includes("INFORMACIÓN") ? "textarea" : "input");
+        input.className = placeholder.includes("INFORMACIÓN") ? "field-textarea" : "field-input";
+        input.dataset.placeholder = placeholder;
+        input.required = true;
+        input.setAttribute("aria-label", label);
+        input.placeholder = `Escribe ${label.toLocaleLowerCase("es")}`;
+        if (input.tagName === "INPUT") input.type = "text";
+        if (/nombre|empresa/i.test(placeholder)) {
+          input.classList.add("title-case");
+          input.autocapitalize = "words";
+          input.addEventListener("blur", () => {
+            input.value = titleCase(input.value.trim());
+          });
+        }
+
+        wrapper.append(labelElement, input);
+        fieldsContainer.append(wrapper);
+      });
+
+      renderList();
+    }
+
+    function generateResponse() {
+      if (selectedIndex < 0) return;
+      const template = templates[selectedIndex];
+      const inputs = [...fieldsContainer.querySelectorAll("[data-placeholder]")];
+      const missing = inputs.find((input) => !input.value.trim());
+      if (missing) {
+        missing.focus();
+        status.textContent = `Completa el campo «${missing.getAttribute("aria-label")}» para generar la respuesta.`;
+        status.className = "status error";
+        return;
+      }
+
+      const values = new Map(inputs.map((input) => [
+        input.dataset.placeholder,
+        /nombre|empresa/i.test(input.dataset.placeholder) ? titleCase(input.value.trim()) : input.value.trim()
+      ]));
+      result.value = template.text.replace(/\[\[([^\]]+)\]\]/g, (_, placeholder) => values.get(placeholder) || "");
+      copyButton.disabled = false;
+      status.textContent = "Respuesta generada. Puedes copiarla para pegarla en tu correo.";
+      status.className = "status";
+    }
+
+    async function copyResponse() {
+      if (!result.value) return;
+      try {
+        await navigator.clipboard.writeText(result.value);
+        status.textContent = "Respuesta copiada al portapapeles.";
+        status.className = "status";
+      } catch (error) {
+        result.focus();
+        result.select();
+        const copied = document.execCommand("copy");
+        status.textContent = copied
+          ? "Respuesta copiada al portapapeles."
+          : "No se pudo copiar automáticamente. Selecciona el texto y cópialo con Ctrl+C.";
+        status.className = copied ? "status" : "status error";
+      }
+    }
+
+    searchInput.addEventListener("input", renderList);
+    categorySelect.addEventListener("change", renderList);
+    document.getElementById("generate").addEventListener("click", generateResponse);
+    copyButton.addEventListener("click", copyResponse);
+    renderList();
+  </script>
+</body>
+</html>
